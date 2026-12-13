@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grocery Shop (demo)</title>
+<style>body{font-family:sans-serif;max-width:500px;margin:auto;padding:16px} li,p{margin:8px 0}</style>
+</head>
+<body>
+<h1>Grocery Shop (demo)</h1>
+<ul id="items"></ul>
+<h2>Cart</h2>
+<ul id="cart"></ul>
+<p><b>Total: <span id="total">0</span> SEK</b></p>
+<form id="checkout">
+  <input id="name" placeholder="Your nickname" required>
+  <button>Place order</button>
+</form>
+<p id="message"></p>
+<script>
+const products = {Milk: 15, Bread: 30, Eggs: 40, Apples: 25};
+const cart = {};
+const $ = id => document.getElementById(id);
+
+function addButton(parent, text, action) {
+  const b = document.createElement("button");
+  b.textContent = text;
+  b.onclick = action;
+  parent.append(" ", b);
+}
+function change(name, n) {
+  cart[name] = (cart[name] || 0) + n;
+  if (cart[name] === 0) delete cart[name];
+  $("message").textContent = "";
+  render();
+}
+function render() {
+  let total = 0;
+  $("cart").textContent = "";
+  for (const [name, qty] of Object.entries(cart)) {
+    total += products[name] * qty;
+    const li = document.createElement("li");
+    li.textContent = `${name} x ${qty}`;
+    addButton(li, "-", () => change(name, -1));
+    $("cart").append(li);
+  }
+  $("total").textContent = total;
+}
+for (const [name, price] of Object.entries(products)) {
+  const li = document.createElement("li");
+  li.textContent = `${name} - ${price} SEK`;
+  addButton(li, "Add", () => change(name, 1));
+  $("items").append(li);
+}
+$("checkout").onsubmit = e => {
+  e.preventDefault();
+  if (!Object.keys(cart).length) { $("message").textContent = "Your cart is empty."; return; }
+  const total = $("total").textContent;
+  for (const name in cart) delete cart[name];
+  render();
+  $("message").textContent = `Thanks ${$("name").value}! Demo order of ${total} SEK placed.`;
+};
+</script>
+</body>
+</html>
